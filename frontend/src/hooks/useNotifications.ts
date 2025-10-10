@@ -3,6 +3,26 @@ import { Task } from '../services/api';
 import toast from 'react-hot-toast';
 
 export const useNotifications = (tasks: Task[]) => {
+  const showNotification = (title: string, body: string, task: Task) => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const notification = new Notification(title, {
+        body,
+        icon: '/favicon.ico',
+        badge: '/favicon.ico',
+        tag: task.id, // Prevent duplicate notifications
+        requireInteraction: false,
+      });
+
+      notification.onclick = () => {
+        window.focus();
+        notification.close();
+      };
+
+      // Auto-close after 10 seconds
+      setTimeout(() => notification.close(), 10000);
+    }
+  };
+
   const checkUpcomingTasks = useCallback((tasks: Task[]) => {
     const now = new Date();
     const in15Minutes = new Date(now.getTime() + 15 * 60000);
@@ -98,26 +118,6 @@ export const useNotifications = (tasks: Task[]) => {
 
     return () => clearInterval(interval);
   }, [tasks, checkUpcomingTasks]);
-
-  const showNotification = (title: string, body: string, task: Task) => {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      const notification = new Notification(title, {
-        body,
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
-        tag: task.id, // Prevent duplicate notifications
-        requireInteraction: false,
-      });
-
-      notification.onclick = () => {
-        window.focus();
-        notification.close();
-      };
-
-      // Auto-close after 10 seconds
-      setTimeout(() => notification.close(), 10000);
-    }
-  };
 };
 
 export default useNotifications;
