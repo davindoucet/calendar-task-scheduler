@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, X, Filter, Calendar as CalendarIcon, Flag, Tag } from 'lucide-react';
+import { Search, X, Calendar as CalendarIcon } from 'lucide-react';
 import { Task, taskApi } from '../services/api';
 import toast from 'react-hot-toast';
 
@@ -26,7 +26,7 @@ const TaskSearch: React.FC<TaskSearchProps> = ({ onTaskSelect }) => {
 
   useEffect(() => {
     filterTasks();
-  }, [searchQuery, allTasks, selectedPriority, selectedStatus, dateFilter]);
+  }, [searchQuery, allTasks, selectedPriority, selectedStatus, dateFilter, filterTasks]);
 
   const fetchAllTasks = async () => {
     try {

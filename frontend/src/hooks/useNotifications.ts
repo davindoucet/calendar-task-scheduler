@@ -1,26 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { Task } from '../services/api';
 import toast from 'react-hot-toast';
 
 export const useNotifications = (tasks: Task[]) => {
-  useEffect(() => {
-    // Request notification permission
-    if ('Notification' in window && Notification.permission === 'default') {
-      Notification.requestPermission();
-    }
-
-    // Check for upcoming tasks every minute
-    const interval = setInterval(() => {
-      checkUpcomingTasks(tasks);
-    }, 60000); // Check every minute
-
-    // Check immediately on mount
-    checkUpcomingTasks(tasks);
-
-    return () => clearInterval(interval);
-  }, [tasks]);
-
-  const checkUpcomingTasks = (tasks: Task[]) => {
+  const checkUpcomingTasks = useCallback((tasks: Task[]) => {
     const now = new Date();
     const in15Minutes = new Date(now.getTime() + 15 * 60000);
     const in5Minutes = new Date(now.getTime() + 5 * 60000);
@@ -77,7 +60,44 @@ export const useNotifications = (tasks: Task[]) => {
         });
       }
     });
+  }, []);
+
+  const showNotification = (title: string, body: string, task: Task) => {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      const notification = new Notification(title, {
+        body,
+        icon: '/favicon.ico',
+        badge: '/favicon.ico',
+        tag: task.id, // Prevent duplicate notifications
+        requireInteraction: false,
+      });
+
+      notification.onclick = () => {
+        window.focus();
+        notification.close();
+      };
+
+      // Auto-close after 10 seconds
+      setTimeout(() => notification.close(), 10000);
+    }
   };
+
+  useEffect(() => {
+    // Request notification permission
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+
+    // Check for upcoming tasks every minute
+    const interval = setInterval(() => {
+      checkUpcomingTasks(tasks);
+    }, 60000); // Check every minute
+
+    // Check immediately on mount
+    checkUpcomingTasks(tasks);
+
+    return () => clearInterval(interval);
+  }, [tasks, checkUpcomingTasks]);
 
   const showNotification = (title: string, body: string, task: Task) => {
     if ('Notification' in window && Notification.permission === 'granted') {
