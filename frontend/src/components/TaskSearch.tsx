@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Search, X, Calendar as CalendarIcon } from 'lucide-react';
 import { Task, taskApi } from '../services/api';
 import toast from 'react-hot-toast';
@@ -18,16 +18,6 @@ const TaskSearch: React.FC<TaskSearchProps> = ({ onTaskSelect }) => {
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [dateFilter, setDateFilter] = useState<string>('all');
 
-  useEffect(() => {
-    if (isOpen) {
-      fetchAllTasks();
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    filterTasks();
-  }, [searchQuery, allTasks, selectedPriority, selectedStatus, dateFilter, filterTasks]);
-
   const fetchAllTasks = async () => {
     try {
       const tasks = await taskApi.getAll();
@@ -38,7 +28,7 @@ const TaskSearch: React.FC<TaskSearchProps> = ({ onTaskSelect }) => {
     }
   };
 
-  const filterTasks = () => {
+  const filterTasks = useCallback(() => {
     let filtered = [...allTasks];
 
     // Text search
@@ -94,7 +84,17 @@ const TaskSearch: React.FC<TaskSearchProps> = ({ onTaskSelect }) => {
     }
 
     setFilteredTasks(filtered);
-  };
+  }, [searchQuery, allTasks, selectedPriority, selectedStatus, dateFilter]);
+
+  useEffect(() => {
+    if (isOpen) {
+      fetchAllTasks();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    filterTasks();
+  }, [filterTasks]);
 
   const handleTaskClick = (task: Task) => {
     onTaskSelect?.(task);
