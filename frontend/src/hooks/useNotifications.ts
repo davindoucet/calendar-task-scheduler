@@ -82,26 +82,6 @@ export const useNotifications = (tasks: Task[]) => {
     });
   }, []);
 
-  const showNotification = (title: string, body: string, task: Task) => {
-    if ('Notification' in window && Notification.permission === 'granted') {
-      const notification = new Notification(title, {
-        body,
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
-        tag: task.id, // Prevent duplicate notifications
-        requireInteraction: false,
-      });
-
-      notification.onclick = () => {
-        window.focus();
-        notification.close();
-      };
-
-      // Auto-close after 10 seconds
-      setTimeout(() => notification.close(), 10000);
-    }
-  };
-
   useEffect(() => {
     // Request notification permission
     if ('Notification' in window && Notification.permission === 'default') {
