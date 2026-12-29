@@ -112,6 +112,9 @@ const App: React.FC = () => {
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">Calendar Task Scheduler</h1>
                 <p className="text-sm text-gray-600">Automatically schedule tasks from natural language</p>
+                <a className="text-sm text-blue-600 underline" href="/daymark/index.html">
+                  Open Daymark · standalone planner ↗
+                </a>
               </div>
             </div>
             
